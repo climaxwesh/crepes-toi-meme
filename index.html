@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Crêpes Toi-Même — Compose ta crêpe en direct</title>
+<style>
+  :root{
+    --bleu:#1c3f94;
+    --bleu-fonce:#12295f;
+    --bleu-clair:#e8edf8;
+    --terra:#c96f4a;
+    --terra-fonce:#a95535;
+    --terra-clair:#f6e3d8;
+    --bois-clair:#f0e2cc;
+    --creme:#faf6ef;
+    --texte:#2b2b2b;
+    --vert:#3e7d3a;
+    --radius:16px;
+    --script:"Segoe Script","Bradley Hand","Brush Script MT","Comic Sans MS",cursive;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--creme);color:var(--texte);line-height:1.5}
+  h1,h2,h3{line-height:1.2}
+  a{color:var(--bleu)}
+  img{max-width:100%;display:block}
+
+  header{background:var(--bleu);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(18,41,95,.25)}
+  .logo-badge{flex:0 0 auto;width:52px;height:52px}
+  .brand{flex:1 1 auto;min-width:0}
+  .brand h1{font-family:var(--script);font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{font-size:.74rem;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header nav{display:flex;gap:6px}
+  header nav a{color:#fff;text-decoration:none;font-size:.8rem;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.14)}
+  header nav a:hover{background:rgba(255,255,255,.28)}
+  @media (max-width:680px){header nav{display:none}}
+
+  .hero{position:relative;min-height:300px;max-height:420px;overflow:hidden;background:linear-gradient(120deg,var(--bleu-fonce),var(--bleu))}
+  .hero img{width:100%;height:420px;object-fit:cover;object-position:center 30%;opacity:.55}
+  .hero .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,41,95,.88) 0%,rgba(18,41,95,.55) 55%,rgba(201,111,74,.25) 100%);display:flex;flex-direction:column;justify-content:center;padding:28px 22px}
+  .hero h2{font-family:var(--script);color:#fff;font-size:1.9rem;max-width:540px}
+  .hero p{color:#f2e9dc;max-width:460px;margin-top:8px;font-size:.95rem}
+  .hero .cta{margin-top:16px;display:inline-block;width:fit-content;background:var(--terra);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px}
+  .hero .cta:hover{background:var(--terra-fonce)}
+
+  .info-strip{max-width:1080px;margin:14px auto 0;padding:0 14px;display:flex;flex-wrap:wrap;gap:10px}
+  .info-strip span{background:#fff;border:2px solid var(--terra-clair);border-radius:999px;padding:7px 14px;font-size:.82rem;color:var(--bleu-fonce);font-weight:600}
+
+  .config{max-width:1080px;margin:0 auto;padding:18px 14px 120px;display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:start}
+  @media (max-width:860px){.config{grid-template-columns:1fr;padding:12px 10px 120px}}
+
+  .preview{position:sticky;top:76px;background:linear-gradient(180deg,#fff 0%,var(--bois-clair) 100%);border-radius:var(--radius);padding:14px;box-shadow:0 4px 18px rgba(18,41,95,.12);text-align:center;border:2px solid var(--terra)}
+  .preview h2{font-size:1rem;color:var(--terra-fonce);font-family:var(--script)}
+  .step-indicator{font-size:.78rem;color:var(--terra-fonce);font-weight:700;margin-top:6px;min-height:1.2em}
+  #recipeBadge{display:none;background:var(--bleu-clair);color:var(--bleu-fonce);border-radius:999px;padding:6px 14px;font-size:.78rem;font-weight:700;margin:8px auto 0;width:fit-content}
+  .crepe-zone svg{width:100%;height:auto;display:block;margin:8px auto 0}
+  .rollflat{transition:transform .6s ease;transform-origin:300px 145px}
+  .rolled-anim{transform:scaleY(.22)}
+  .roll-btn{margin-top:8px;border:none;border-radius:999px;cursor:pointer;background:var(--terra);color:#fff;font-weight:700;font-size:.9rem;padding:10px 20px}
+  .roll-btn:disabled{background:#d8cfc2;color:#8a8378;cursor:not-allowed}
+
+  .steps{display:flex;flex-direction:column;gap:14px}
+  .tabs{display:flex;gap:10px}
+  .tab{flex:1;border:2px solid var(--bois-clair);background:#fff;border-radius:14px;padding:12px;font-weight:700;cursor:pointer;color:#5a564e}
+  .tab.active{background:var(--bleu);border-color:var(--bleu);color:#fff}
+
+  .step{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:0 2px 10px rgba(18,41,95,.08);border-left:6px solid var(--terra)}
+  .step.completed{border-left-color:var(--vert)}
+  .step-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .step-num{width:30px;height:30px;border-radius:50%;background:var(--terra);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .step.completed .step-num{background:var(--vert)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--terra-clair);border-radius:999px;padding:8px 13px;font-size:.87rem;cursor:pointer;color:var(--texte)}
+  .chip.selected{background:var(--terra);border-color:var(--terra);color:#fff}
+  .chip .price{font-size:.72rem;font-weight:700}
+
+  section.block{max-width:1080px;margin:0 auto;padding:28px 16px}
+  section.block h2{font-family:var(--script);color:var(--bleu-fonce);font-size:1.5rem;margin-bottom:14px;text-align:center}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .card,.menu-card,.info-card{background:#fff;border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(18,41,95,.08)}
+  .menu-card{text-align:center;border:2px solid var(--terra-clair)}
+  .menu-card .prix{font-size:1.6rem;font-weight:800;color:var(--terra-fonce);margin:6px 0}
+  .recipe-card{background:#fff;border:2px solid var(--terra-clair);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+  .stamps{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+  .stamp{width:34px;height:34px;border:2px dashed var(--terra);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+  .stamp.full{background:var(--terra);border-style:solid;color:#fff}
+
+  .total-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bleu-fonce);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .total-bar .sum{flex:1;min-width:0}
+  .total-bar .sum small{display:block;opacity:.82;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .total-bar .sum strong{font-size:1.25rem}
+  .btn{border:none;border-radius:999px;cursor:pointer;font-weight:700;font-size:.9rem;padding:11px 18px}
+  .btn-primary{background:var(--terra);color:#fff}
+  .btn-ghost{background:rgba(255,255,255,.16);color:#fff;font-weight:500}
+
+  .overlay{position:fixed;inset:0;background:rgba(18,41,95,.6);z-index:100;display:none;align-items:flex-end;justify-content:center}
+  .overlay.open{display:flex}
+  .modal{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px;max-height:85vh;overflow:auto}
+  .recap-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e7e0d2;font-size:.9rem}
+  .recap-total{display:flex;justify-content:space-between;padding:14px 0;font-weight:800;font-size:1.15rem;color:var(--bleu-fonce)}
+  footer{background:var(--bleu-fonce);color:#cdd8f2;text-align:center;padding:24px 16px;font-size:.8rem;margin-top:24px}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="logo-badge" viewBox="0 0 100 100" aria-label="Logo Crêpes Toi-Même">
+    <circle cx="50" cy="50" r="48" fill="#fff"/>
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#1c3f94" stroke-width="2.5"/>
+    <text x="50" y="45" text-anchor="middle" font-family="Segoe Script,cursive" font-size="14" font-weight="bold" fill="#1c3f94">Crêpes</text>
+    <text x="50" y="64" text-anchor="middle" font-family="Segoe Script,cursive" font-size="14" font-weight="bold" fill="#c96f4a">Toi-Même</text>
+  </svg>
+  <div class="brand">
+    <h1>Crêpes Toi-Même</h1>
+    <p>Compose ta crêpe en direct · La Coupole, Nîmes</p>
+  </div>
+  <nav>
+    <a href="#composer">Composer</a>
+    <a href="#menus">Menus</a>
+    <a href="#trouver">Nous trouver</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <img src="assets/hero-crepes.jpg" alt="Crêpes préparées minute chez Crêpes Toi-Même" onerror="this.style.display='none'" />
+  <div class="veil">
+    <h2>Ta crêpe, exactement comme tu l’aimes.</h2>
+    <p>Pâte minute, garnitures généreuses et roulage express pour le midi ou le goûter.</p>
+    <a class="cta" href="#composer">Composer ma crêpe</a>
+  </div>
+</section>
+
+<div class="info-strip">
+  <span>⏱️ Service minute</span>
+  <span>📍 Lot n°139 · La Coupole des Halles</span>
+  <span>🥞 Salé & Sucré</span>
+</div>
+
+<main id="composer" class="config">
+  <div class="steps">
+    <div class="tabs">
+      <button type="button" class="tab active" data-mode="sale">🧀 Salée</button>
+      <button type="button" class="tab" data-mode="sucre">🍫 Sucrée</button>
+    </div>
+
+    <div class="step" id="step-base">
+      <div class="step-head"><div class="step-num">1</div><div><h3>Choisis ta base</h3><small>Obligatoire</small></div></div>
+      <div class="chips" id="chips-base"></div>
+    </div>
+
+    <div class="step" id="step-garniture">
+      <div class="step-head"><div class="step-num">2</div><div><h3>Garniture principale</h3><small>1 incluse ou option</small></div></div>
+      <div class="chips" id="chips-garniture"></div>
+    </div>
+
+    <div class="step" id="step-extras">
+      <div class="step-head"><div class="step-num">3</div><div><h3>Extras & sauces</h3><small>Optionnel</small></div></div>
+      <div class="chips" id="chips-extras"></div>
+    </div>
+
+    <section class="block" style="padding:8px 0 0">
+      <h2>Recettes signature</h2>
+      <div id="recipesList"></div>
+    </section>
+  </div>
+
+  <aside class="preview">
+    <h2>Aperçu en direct</h2>
+    <div class="step-indicator" id="stepIndicator">Choisis une base pour commencer</div>
+    <div id="recipeBadge"></div>
+    <div class="crepe-zone">
+      <svg id="crepeSvg" viewBox="0 0 600 290">
+        <ellipse cx="300" cy="155" rx="235" ry="105" fill="#e6d5b8"/>
+        <g id="crepeDisk" class="rollflat">
+          <ellipse cx="300" cy="148" rx="210" ry="92" fill="#e4b363" stroke="#c78d3c" stroke-width="4"/>
+          <g id="layerGarniture"></g>
+          <g id="layerExtras"></g>
+        </g>
+      </svg>
+    </div>
+    <button type="button" class="roll-btn" id="rollBtn" disabled>Rouler la crêpe</button>
+  </aside>
+</main>
+
+<section id="menus" class="block">
+  <h2>Menus</h2>
+  <div class="grid-3">
+    <div class="menu-card"><h3>Solo</h3><div class="prix">8,90 €</div><p>1 crêpe salée ou sucrée au choix</p></div>
+    <div class="menu-card"><h3>Déjeuner</h3><div class="prix">12,90 €</div><p>1 crêpe salée + 1 boisson fraîche</p></div>
+    <div class="menu-card"><h3>Gourmand</h3><div class="prix">15,50 €</div><p>1 crêpe salée + 1 sucrée + boisson</p></div>
+  </div>
+</section>
+
+<section id="trouver" class="block">
+  <h2>Nous trouver & Fidélité</h2>
+  <div class="grid-3">
+    <div class="info-card">
+      <h3>Adresse</h3>
+      <p>La Coupole des Halles — Lot n°139, Nîmes</p>
+    </div>
+    <div class="info-card">
+      <h3>Carte fidélité</h3>
+      <div class="stamps" id="stamps"></div>
+      <p style="text-align:center;font-size:.82rem">10 crêpes = 1 offerte</p>
+    </div>
+    <div class="info-card">
+      <h3>Horaires</h3>
+      <p>Mardi – Dimanche · 10h00 – 19h30</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fbrand">Crêpes Toi-Même</div>
+  <p>Prototype interactif — Nîmes</p>
+</footer>
+
+<div class="total-bar">
+  <div class="sum">
+    <small id="summaryText">Aucune base sélectionnée</small>
+    <strong id="totalPrice">0,00 €</strong>
+  </div>
+  <button type="button" class="btn btn-ghost" id="resetBtn">Réinitialiser</button>
+  <button type="button" class="btn btn-primary" id="openModalBtn">Voir le récap</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>Récapitulatif de ta crêpe</h3>
+    <div id="recapLines"></div>
+    <div class="recap-total"><span>Total estimé</span><span id="recapTotal">0,00 €</span></div>
+    <button type="button" class="btn btn-primary" style="width:100%" id="confirmBtn">Valider la commande comptoir</button>
+    <button type="button" class="btn btn-ghost" style="width:100%;color:var(--bleu-fonce);margin-top:8px" id="closeModalBtn">Fermer</button>
+  </div>
+</div>
+
+<script>
+const CATALOG = {
+  sale: {
+    base: [
+      { id:'sarrasin', label:'Galette sarrasin', price:4.5, color:'#8c6239' },
+      { id:'froment', label:'Crêpe froment', price:4.2, color:'#e4b363' }
+    ],
+    garniture: [
+      { id:'jambon-fromage', label:'Jambon blanc & Emmental', price:2.5, color:'#f4b6c2' },
+      { id:'chevre-miel', label:'Chèvre & miel', price:3.0, color:'#fff8e7' },
+      { id:'saumon', label:'Saumon fumé & citron', price:3.8, color:'#f28f6b' }
+    ],
+    extras: [
+      { id:'oeuf', label:'Œuf miroir', price:1.2, color:'#ffd166' },
+      { id:'champignons', label:'Champignons', price:1.4, color:'#b08968' },
+      { id:'roquette', label:'Roquette', price:1.0, color:'#3e7d3a' }
+    ]
+  },
+  sucre: {
+    base: [
+      { id:'nature', label:'Crêpe nature', price:3.8, color:'#e4b363' },
+      { id:'cacao', label:'Crêpe cacao', price:4.2, color:'#5c3a21' }
+    ],
+    garniture: [
+      { id:'choco', label:'Pâte à tartiner noisette', price:1.8, color:'#4a2c18' },
+      { id:'caramel', label:'Caramel beurre salé', price:1.9, color:'#c67d3b' },
+      { id:'pommes', label:'Pommes fondantes', price:2.0, color:'#d99b52' }
+    ],
+    extras: [
+      { id:'chantilly', label:'Chantilly', price:1.0, color:'#ffffff' },
+      { id:'amandes', label:'Amandes grillées', price:1.2, color:'#d4a373' },
+      { id:'sucre', label:'Sucre cassonade', price:0.6, color:'#e6ccb2' }
+    ]
+  }
+};
+
+const RECIPES = [
+  { name:'La Nîmoise', mode:'sale', base:'sarrasin', garniture:'chevre-miel', extras:['roquette'], price:8.2 },
+  { name:'La Classique Comptoir', mode:'sale', base:'sarrasin', garniture:'jambon-fromage', extras:['oeuf'], price:7.9 },
+  { name:'La Cacao-Noisette', mode:'sucre', base:'cacao', garniture:'choco', extras:['chantilly'], price:6.6 }
+];
+
+const state = { mode:'sale', base:null, garniture:null, extras:new Set(), rolled:false, recipeName:null, stamps:3 };
+
+const fmt = n => n.toFixed(2).replace('.', ',') + ' €';
+
+function renderChips() {
+  const data = CATALOG[state.mode];
+  const draw = (elId, items, type) => {
+    const el = document.getElementById(elId);
+    el.innerHTML = '';
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      const selected = type === 'extras' ? state.extras.has(item.id) : state[type] === item.id;
+      if (selected) btn.classList.add('selected');
+      btn.innerHTML = `<span>${item.label}</span><span class="price">+${fmt(item.price)}</span>`;
+      btn.onclick = () => {
+        state.recipeName = null;
+        state.rolled = false;
+        if (type === 'extras') {
+          state.extras.has(item.id) ? state.extras.delete(item.id) : state.extras.add(item.id);
+        } else {
+          state[type] = item.id;
+        }
+        updateAll();
+      };
+      el.appendChild(btn);
+    });
+  };
+  draw('chips-base', data.base, 'base');
+  draw('chips-garniture', data.garniture, 'garniture');
+  draw('chips-extras', data.extras, 'extras');
+}
+
+function renderRecipes() {
+  const wrap = document.getElementById('recipesList');
+  wrap.innerHTML = '';
+  RECIPES.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    card.innerHTML = `<div><strong>${r.name}</strong><div style="font-size:.8rem;color:#5a564e">${r.mode === 'sale' ? 'Salée' : 'Sucrée'} · ${fmt(r.price)}</div></div>`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary';
+    btn.textContent = 'Charger';
+    btn.onclick = () => {
+      state.mode = r.mode;
+      state.base = r.base;
+      state.garniture = r.garniture;
+      state.extras = new Set(r.extras);
+      state.recipeName = r.name;
+      state.rolled = false;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.mode === r.mode));
+      updateAll();
+    };
+    card.appendChild(btn);
+    wrap.appendChild(card);
+  });
+}
+
+function computeTotal() {
+  const data = CATALOG[state.mode];
+  let total = 0;
+  const lines = [];
+  const baseObj = data.base.find(x => x.id === state.base);
+  if (baseObj) { total += baseObj.price; lines.push(baseObj); }
+  const garnObj = data.garniture.find(x => x.id === state.garniture);
+  if (garnObj) { total += garnObj.price; lines.push(garnObj); }
+  state.extras.forEach(id => {
+    const ex = data.extras.find(x => x.id === id);
+    if (ex) { total += ex.price; lines.push(ex); }
+  });
+  return { total, lines, baseObj, garnObj };
+}
+
+function updatePreview({ baseObj, garnObj }) {
+  const disk = document.getElementById('crepeDisk');
+  const ellipse = disk.querySelector('ellipse');
+  ellipse.setAttribute('fill', baseObj ? baseObj.color : '#e4b363');
+  disk.classList.toggle('rolled-anim', state.rolled);
+
+  const gLayer = document.getElementById('layerGarniture');
+  gLayer.innerHTML = garnObj ? `<ellipse cx="300" cy="148" rx="135" ry="52" fill="${garnObj.color}" opacity=".75"/>` : '';
+
+  const eLayer = document.getElementById('layerExtras');
+  eLayer.innerHTML = '';
+  let i = 0;
+  state.extras.forEach(id => {
+    const ex = CATALOG[state.mode].extras.find(x => x.id === id);
+    if (!ex) return;
+    const angle = (i++ * 2.1);
+    const cx = 300 + Math.cos(angle) * 65;
+    const cy = 148 + Math.sin(angle) * 28;
+    eLayer.innerHTML += `<circle cx="${cx}" cy="${cy}" r="16" fill="${ex.color}" opacity=".9"/>`;
+  });
+
+  const badge = document.getElementById('recipeBadge');
+  badge.style.display = state.recipeName ? 'block' : 'none';
+  badge.textContent = state.recipeName ? `Recette : ${state.recipeName}` : '';
+
+  document.getElementById('rollBtn').disabled = !state.base;
+  document.getElementById('step-base').classList.toggle('completed', Boolean(state.base));
+  document.getElementById('step-garniture').classList.toggle('completed', Boolean(state.garniture));
+  document.getElementById('step-extras').classList.toggle('completed', state.extras.size > 0);
+  document.getElementById('stepIndicator').textContent = state.base
+    ? (state.rolled ? 'Crêpe roulée, prête pour le comptoir !' : 'Base prête — ajoute ta garniture ou roule.')
+    : 'Choisis une base pour commencer';
+}
+
+function updateAll() {
+  renderChips();
+  const { total, lines, baseObj, garnObj } = computeTotal();
+  updatePreview({ baseObj, garnObj });
+  document.getElementById('totalPrice').textContent = fmt(total);
+  document.getElementById('summaryText').textContent = lines.length ? lines.map(l => l.label).join(' + ') : 'Aucune base sélectionnée';
+}
+
+function renderStamps() {
+  const el = document.getElementById('stamps');
+  el.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement('div');
+    d.className = 'stamp' + (i < state.stamps ? ' full' : '');
+    d.textContent = i < state.stamps ? '✓' : (i + 1);
+    el.appendChild(d);
+  }
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    state.mode = tab.dataset.mode;
+    state.base = null;
+    state.garniture = null;
+    state.extras.clear();
+    state.recipeName = null;
+    state.rolled = false;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+    updateAll();
+  };
+});
+
+document.getElementById('rollBtn').onclick = () => {
+  state.rolled = !state.rolled;
+  updateAll();
+};
+
+document.getElementById('resetBtn').onclick = () => {
+  state.base = null;
+  state.garniture = null;
+  state.extras.clear();
+  state.recipeName = null;
+  state.rolled = false;
+  updateAll();
+};
+
+const overlay = document.getElementById('overlay');
+document.getElementById('openModalBtn').onclick = () => {
+  const { total, lines } = computeTotal();
+  const box = document.getElementById('recapLines');
+  box.innerHTML = lines.length
+    ? lines.map(l => `<div class="recap-line"><span>${l.label}</span><strong>${fmt(l.price)}</strong></div>`).join('')
+    : '<p>Sélectionne au moins une base.</p>';
+  document.getElementById('recapTotal').textContent = fmt(total);
+  overlay.classList.add('open');
+};
+document.getElementById('closeModalBtn').onclick = () => overlay.classList.remove('open');
+document.getElementById('confirmBtn').onclick = () => {
+  state.stamps = (state.stamps + 1) % 11;
+  renderStamps();
+  overlay.classList.remove('open');
+  alert('Commande préparée pour le comptoir ! (+1 tampon fidélité)');
+};
+
+renderRecipes();
+renderStamps();
+updateAll();
+</script>
+</body>
+</html>
